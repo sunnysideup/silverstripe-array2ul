@@ -30,7 +30,7 @@ class ExpandableArrayListField extends LiteralField
 
     public function __construct(
         string $name,
-        string $title = null,
+        ?string $title = null,
         array $value = [],
         int $collapseAfter = 25,
         bool $startExpanded = false,
