@@ -22,7 +22,7 @@ class ExpandableJsonField extends ExpandableArrayListField
 {
     public function __construct(
         string $name,
-        string $title = null,
+        ?string $title = null,
         string $value = '{}',
         int $collapseAfter = 25,
         bool $startExpanded = false,
