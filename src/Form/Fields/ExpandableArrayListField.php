@@ -122,7 +122,7 @@ class ExpandableArrayListField extends LiteralField
         $this->contentSet = true;
         $html = '';
         if ($this->title) {
-            $html = '<h2>' . $this->title . '</h2>';
+            $html = '<h2>' . htmlspecialchars((string) $this->title, ENT_QUOTES, 'UTF-8') . '</h2>';
         }
 
         $html .=  $this->list->forTemplate();
