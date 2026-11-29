@@ -23,13 +23,13 @@ use Sunnysideup\ArrayToUl\View\ExpandableArrayList;
  */
 class ExpandableArrayListField extends LiteralField
 {
-    private ExpandableArrayList $list;
+    private readonly ExpandableArrayList $list;
 
     protected $title = '';
 
     public function __construct(
         string $name,
-        string $title = null,
+        ?string $title = null,
         array $value = [],
         int $collapseAfter = 25,
         bool $startExpanded = false,

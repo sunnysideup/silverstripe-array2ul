@@ -2,8 +2,11 @@
 
 namespace Sunnysideup\ArrayToUl\View;
 
+use SilverStripe\Model\ModelData;
+use Stringable;
+use SilverStripe\Model\List\ArrayList;
+use SilverStripe\Model\ArrayData;
 use DateTimeInterface;
-use SilverStripe\ORM\ArrayList;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use SilverStripe\ORM\FieldType\DBCurrency;
 use SilverStripe\ORM\FieldType\DBDate;
@@ -16,8 +19,6 @@ use SilverStripe\ORM\FieldType\DBHTMLVarchar;
 use SilverStripe\ORM\FieldType\DBInt;
 use SilverStripe\ORM\FieldType\DBPercentage;
 use SilverStripe\ORM\FieldType\DBTime;
-use SilverStripe\View\ArrayData;
-use SilverStripe\View\ViewableData;
 
 /**
  * Renders a PHP array (associative, indexed, or nested) as an expandable
@@ -70,39 +71,35 @@ use SilverStripe\View\ViewableData;
  *
  * Template:  templates/Sunnysideup/ArrayToUl/View/ExpandableArrayList.ss
  */
-class ExpandableArrayList extends ViewableData
+class ExpandableArrayList extends ModelData implements Stringable
 {
     private static $casting = [
         'EmptyLabel'    => 'Varchar',
         'SummaryLabel'  => 'Varchar',
         'HiddenCount'   => 'Int',
     ];
-
-    private array $data;
     private int $collapseAfter;
-    private bool $startExpanded;
-    private string $emptyLabel;
     private int $textTruncateAt;
+
     private int $collapseFromDepth;
-    private int $depth;
+
+    private readonly int $depth;
+
     private bool $allowHtmlAsIs = false;
 
     protected array $summaryLabelKeys = [];
 
     public function __construct(
-        array $data = [],
+        private array $data = [],
         int $collapseAfter = 25,
-        bool $startExpanded = false,
-        string $emptyLabel = '(empty)',
+        private bool $startExpanded = false,
+        private string $emptyLabel = '(empty)',
         int $textTruncateAt = 200,
         int $collapseFromDepth = 2,
         int $depth = 0
     ) {
         parent::__construct();
-        $this->data              = $data;
         $this->collapseAfter     = max(0, $collapseAfter);
-        $this->startExpanded     = $startExpanded;
-        $this->emptyLabel        = $emptyLabel;
         $this->textTruncateAt    = max(0, $textTruncateAt);
         $this->collapseFromDepth = max(0, $collapseFromDepth);
         $this->depth             = max(0, $depth);
@@ -240,7 +237,7 @@ class ExpandableArrayList extends ViewableData
     {
         $name = '';
         $test = $this->getSummaryLabelKeys();
-        if (!empty($test)) {
+        if ($test !== []) {
             foreach ($test as $key) {
                 if (isset($this->data[$key])) {
                     $value = $this->data[$key];
@@ -388,7 +385,7 @@ class ExpandableArrayList extends ViewableData
         }
 
         if ($type === 'obj') {
-            $str = method_exists($value, '__toString') ? (string)$value : get_class($value);
+            $str = method_exists($value, '__toString') ? (string)$value : $value::class;
             return $this->wrapHtml('eal-obj', $str);
         }
 
