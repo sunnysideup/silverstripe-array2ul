@@ -1,36 +1,29 @@
 # Breaking changes: 5 -> main
 
-Compared: `5` (1ce2706) -> `main` (1f4dc47), generated 2026-12-07.
+Compared: `5` (1ce2706) -> `main` (0eb3806), generated 2026-12-07.
 
 ## Summary
 
-The `main` branch requires Silverstripe Framework 6 and Admin 3, so it no longer installs on Silverstripe 5. It also changes the parent class of `ExpandableArrayList` and the escaping of titles in `ExpandableArrayListField`.
+The module now requires Silverstripe framework 6 and admin 3, so it can no longer be installed on Silverstripe 5. A few behaviours of the module's own classes also changed.
 
 ## Breaking changes
 
 ### PHP
 
-- `Sunnysideup\ArrayToUl\View\ExpandableArrayList` now extends `SilverStripe\Model\ModelData` instead of `SilverStripe\View\ViewableData`, and implements `Stringable`.
-  - Custom code that type-hints `ViewableData` for this class, or relies on `ViewableData` behaviour, may break.
-  - Fix: type-hint `ModelData` or `Stringable` instead, and check any subclasses.
-- `ExpandableArrayList::forTemplate()` now declares a `: string` return type.
-  - Subclasses that override it without this return type will cause a fatal error.
-  - Fix: add `: string` to the override.
-- `ExpandableArrayListField` title output is now HTML-escaped (`htmlspecialchars`) in the `<h2>`.
-  - A title that contained HTML markup will now be shown as literal text.
-  - Fix: do not put HTML in the title, or override `glueContent()` (unconfirmed whether it is overridable).
-- `ExpandableArrayListField::$list` is now `readonly` (it is private).
-  - Subclasses cannot reach it. This is unlikely to matter.
-- `ExpandableArrayList` constructor properties `$data`, `$startExpanded` and `$emptyLabel` are now promoted constructor properties, and `$depth` is `readonly`.
-  - The constructor signature is unchanged. Only subclasses or reflection that depend on these private properties are affected.
-- The constructor `$title` parameter in `ExpandableArrayListField` and `ExpandableJsonField` is now an explicit `?string $title = null`.
-  - Existing calls keep working. Subclasses that override the constructor may need a matching signature.
-- `ExpandableJsonField` no longer imports `LiteralField` or `ExpandableArrayList`. This only matters if other code relied on those imports (unlikely).
+- `Sunnysideup\ArrayToUl\View\ExpandableArrayList` now extends `SilverStripe\Model\ModelData` instead of `ViewableData`, and implements `Stringable`.
+  - Code that type-checks against `ViewableData` or relies on its API may break.
+  - `forTemplate()` now declares a `: string` return type. Subclasses that override it without that return type will cause a fatal error.
+- `ExpandableArrayList` constructor: `$data`, `$startExpanded` and `$emptyLabel` are now promoted `private` properties. The parameter list is unchanged, but subclasses can no longer rely on redeclaring or assigning these properties.
+  - `$depth` is now `readonly`.
+- `ExpandableArrayListField`: the `$list` property is now `private readonly`. It cannot be reassigned after construction (unconfirmed for subclasses; it was already private).
+- `ExpandableArrayListField`: the field title is now HTML-escaped when it is rendered (`htmlspecialchars`).
+  - A title that contained intentional HTML markup will now show as literal text.
+  - Fix: remove the markup from the title.
+- Constructor `$title` parameters of `ExpandableArrayListField` and `ExpandableJsonField` are now explicitly nullable (`?string`). This is not breaking by itself.
 
 ### Composer
 
-- `silverstripe/framework` constraint changed from `^5.0` to `^6.0`.
-- `silverstripe/admin` constraint changed from `^2.0` to `^3.0`.
-- Sites still on Silverstripe 5 cannot install this branch.
-  - Fix: upgrade to Silverstripe 6 first, or stay on branch `5`.
-- The empty `require-dev` section was removed. This has no impact.
+- `silverstripe/framework` raised from `^5.0` to `^6.0`.
+- `silverstripe/admin` raised from `^2.0` to `^3.0`.
+- Fix: upgrade the site or module to Silverstripe 6 first. Silverstripe 5 projects cannot use this branch.
+- The empty `require-dev` section was removed from composer.json.
